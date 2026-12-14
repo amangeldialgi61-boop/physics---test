@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Физика — мини тренажер</title>
+<style>
+:root{
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --text:#161b26;
+  --muted:#667085;
+  --border:#e4e7ec;
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --ok-bg:#ecfdf3;
+  --ok-border:#12b76a;
+  --ok-text:#067647;
+  --bad-bg:#fef3f2;
+  --bad-border:#f04438;
+  --bad-text:#b42318;
+  font-family:"Segoe UI",Inter,Arial,sans-serif;
+  line-height:1.55;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  padding:24px 16px 64px;
+}
+.wrap{
+  max-width:860px;
+  margin:0 auto;
+}
+header{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px 24px;
+  box-shadow:0 4px 16px rgba(16,24,40,.04);
+  margin-bottom:20px;
+}
+h1{
+  margin:0 0 6px;
+  font-size:clamp(1.35rem,3.5vw,1.9rem);
+}
+.subtitle{
+  color:var(--muted);
+  font-size:.95rem;
+}
+.progress-track{
+  height:7px;
+  background:#eef2f6;
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:14px;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--primary);
+  transition:width .25s ease;
+}
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+button{
+  border:0;
+  border-radius:10px;
+  padding:10px 16px;
+  font:inherit;
+  font-size:.95rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .15s ease,transform .05s ease;
+}
+button:active{transform:scale(.99)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:#eef2f6;color:var(--text)}
+.btn-secondary:hover{background:#e2e8f0}
+.status-text{
+  color:var(--muted);
+  font-size:.9rem;
+  margin-left:4px;
+}
+#questions{
+  display:grid;
+  gap:16px;
+}
+.q-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px 24px;
+  box-shadow:0 4px 16px rgba(16,24,40,.04);
+}
+.q-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:16px;
+}
+.q-title{
+  margin:0;
+  font-size:1.08rem;
+  font-weight:700;
+}
+.q-tag{
+  flex-shrink:0;
+  background:#f2f4f7;
+  color:#475467;
+  font-size:.78rem;
+  font-weight:600;
+  padding:4px 10px;
+  border-radius:999px;
+}
+.options{
+  display:grid;
+  gap:10px;
+}
+.opt-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  text-align:left;
+  background:#fff;
+  color:var(--text);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:11px 14px;
+  font-weight:500;
+}
+.opt-btn:hover:not(:disabled){
+  border-color:#b8c4d4;
+  background:#f9fafb;
+}
+.opt-btn:disabled{
+  cursor:default;
+}
+.opt-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.opt-badge{
+  width:28px;
+  height:28px;
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:8px;
+  background:#f2f4f7;
+  color:#344054;
+  font-size:.85rem;
+  font-weight:700;
+}
+.opt-mark{
+  font-size:1rem;
+  font-weight:700;
+}
+.opt-btn.correct{
+  background:var(--ok-bg);
+  border-color:var(--ok-border);
+  color:var(--text);
+}
+.opt-btn.correct .opt-badge{
+  background:var(--ok-border);
+  color:#fff;
+}
+.opt-btn.correct .opt-mark{
+  color:var(--ok-text);
+}
+.opt-btn.wrong{
+  background:var(--bad-bg);
+  border-color:var(--bad-border);
+  color:var(--text);
+}
+.opt-btn.wrong .opt-badge{
+  background:var(--bad-border);
+  color:#fff;
+}
+.opt-btn.wrong .opt-mark{
+  color:var(--bad-text);
+}
+.opt-btn.dimmed{
+  opacity:.55;
+}
+.explanation{
+  margin-top:16px;
+  padding:16px 18px;
+  border-radius:12px;
+  border:1px solid transparent;
+}
+.explanation.is-correct{
+  background:var(--ok-bg);
+  border-color:#abefc6;
+}
+.explanation.is-wrong{
+  background:var(--bad-bg);
+  border-color:#fecdca;
+}
+.exp-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:.82rem;
+  font-weight:700;
+  color:#fff;
+  margin-bottom:10px;
+}
+.is-correct .exp-pill{background:var(--ok-border)}
+.is-wrong .exp-pill{background:var(--bad-border)}
+.exp-row{
+  margin:6px 0 0;
+  font-size:.95rem;
+}
+.exp-label{
+  font-weight:700;
+}
+.exp-label.rule{color:#1d4ed8}
+.exp-label.analysis{color:#344054}
+.footer-actions{
+  margin-top:22px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.result-card{
+  margin-top:20px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:18px 22px;
+  font-size:1.1rem;
+  font-weight:700;
+  box-shadow:0 4px 16px rgba(16,24,40,.04);
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Физика — мини тренажер</h1>
+    <div class="subtitle">72 сұрақ · әр тестте 25 қайталанбайтын сұрақ · таймер жоқ</div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+    <div class="toolbar">
+      <button id="new" type="button" class="btn-primary">Жаңа тест бастау</button>
+      <button id="reset-progress" type="button" class="btn-secondary">Прогресті нөлдеу</button>
+      <span id="status" class="status-text" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <main>
+    <div id="questions"></div>
+    <div id="result" class="result-card" aria-live="polite" hidden></div>
+    <div class="footer-actions">
+      <button id="check" type="button" class="btn-primary" hidden>Ұпайды есептеу</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const bank=[
+["Лездік жылдамдық дегеніміз:",["радиус-вектордан уақыт бойынша алынған туынды","барлық жолдың барлық уақытқа қатынасы","үдеуден уақыт бойынша алынған туынды","жолдан уақыт бойынша алынған екінші туынды"],0,"v = dr/dt","Лездік жылдамдық — нүктенің радиус-векторының уақыт бойынша бірінші туындысы; ол траекторияға жанама бағытталады."],
+["ХБЖ-дағы бұрыштық жылдамдықтың өлшем бірлігі:",["м/с","рад/с²","айн","рад/с"],3,"ω = dφ/dt · [ω] = рад/с","Бұрыштық жылдамдық бұрылу бұрышының өзгеру жылдамдығын көрсетеді, сондықтан ХБЖ-да радиан/секундпен (рад/с) өлшенеді."],
+["Айналу кезіндегі сызықтық және бұрыштық жылдамдықтардың байланысы:",["v = ω/R","v = ωR","v = ω²R","v = R/ω"],1,"v = ωR","Шеңбер бойымен қозғалған нүктенің сызықтық жылдамдығы бұрыштық жылдамдық пен айналу радиусының көбейтіндісіне тең."],
+["Радиусы 0,5 м доңғалақ 4 рад/с жылдамдықпен айналады. Шетіндегі нүктенің сызықтық жылдамдығы:",["2 м/с","8 м/с","0,125 м/с","4,5 м/с"],0,"v = ωR","Есептеу: v = 4 · 0,5 = 2 м/с. Бөлмеге қатысты айналу осінен қашықтық артқан сайын сызықтық жылдамдық та артады."],
+["Дене 20 м/с жылдамдықпен вертикаль жоғары лақтырылды. Ең үлкен көтерілу биіктігі:",["10 м","40 м","200 м","20 м"],3,"h = v₀² / (2g)","Ең жоғарғы нүктеде жылдамдық 0-ге тең болады. g ≈ 10 м/с² деп алсақ: h = 20² / (2·10) = 400 / 20 = 20 м."],
+["Дененің айналу жиілігі 5 айн/с. Айналу периоды:",["0,2 с","5 с","0,5 с","2 с"],0,"T = 1 / ν","Айналу периоды жиілікке кері пропорционал: T = 1 / 5 = 0,2 с."],
+["Бұрыштық үдеу дегеніміз:",["бұрылу бұрышының уақыт бойынша туындысы","бұрыштық жылдамдықтың уақыт бойынша туындысы","сызықтық жылдамдықтың радиусқа қатынасы","бұрыштық жылдамдықтың радиусқа көбейтіндісі"],1,"ε = dω/dt","Бұрыштық үдеу бұрыштық жылдамдықтың уақыт бірлігінде қаншалықты тез өзгеретінін сипаттайды."],
+["Ньютонның бірінші заңы бойынша:",["F = ma","күштер теңгерілсе, дене тыныштықты не бірқалыпты түзу қозғалысын сақтайды","әсер күші қарсы әсер күшіне тең","барлық денелер бір-біріне тартылады"],1,"ΣF = 0 ⇒ v = const","Денеге әсер етуші күштер теңгерілсе (теңәрекетті күш нөл болса), үдеу болмайды және дене қозғалыс күйін сақтайды."],
+["Дене импульсінің формуласы:",["p = mv","p = ma","p = mv²/2","p = Ft²"],0,"p = mv","Механикалық импульс — векторлық шама, ол дене массасы мен жылдамдығының көбейтіндісіне тең."],
+["Сырғанау үйкеліс күшінің формуласы:",["F = N/μ","F = μ/N","F = μmv","F = μN"],3,"F_үйк = μN","Сырғанау үйкелісі үйкеліс коэффициенті μ мен нормаль реакция күші N-нің көбейтіндісіне тең."],
+["Массасы 5 кг білеуше горизонталь бетпен сырғанайды, μ = 0,2. Үйкеліс күші:",["1 Н","10 Н","25 Н","50 Н"],1,"N = mg, F = μN","Горизонталь бетте N = 5 · 10 = 50 Н. Сонда F = 0,2 · 50 = 10 Н."],
+["Қатаңдығы 200 Н/м серіппе 5 см-ге созылды. Серпімділік күшінің модулі:",["1000 Н","40 Н","10 Н","4 Н"],2,"F_серп = kx","5 см = 0,05 м. Гук заңы бойынша F = 200 · 0,05 = 10 Н."],
+["Импульстің сақталу заңы қай жүйеде орындалады?",["кез келген денелер жүйесінде","тұйық денелер жүйесінде","тек серпімді соқтығыста","тек инерциялық емес жүйеде"],1,"Σp_бас = Σp_соң (тұйық жүйе)","Сыртқы күштердің әсері болмаған немесе олар теңгерілген тұйық жүйеде толық импульс сақталады."],
+["Массасы 10 г оқ 500 м/с жылдамдықпен ұшады. Импульсі:",["5000 кг·м/с","50 кг·м/с","0,5 кг·м/с","5 кг·м/с"],3,"p = mv","Алдымен массаны ХБЖ-ға келтіреміз: 10 г = 0,01 кг. Есептеу: p = 0,01 · 500 = 5 кг·м/с."],
+["Материялық нүктенің оське қатысты инерция моменті:",["I = mr","I = mr²","I = m/r²","I = mr²/2"],1,"I = mr²","Нүктелік массаның инерция моменті оның массасы мен осьтен қашықтығының квадратының көбейтіндісіне тең."],
+["Айналмалы қозғалыс динамикасының негізгі теңдеуі:",["F = ma","L = Iω","M = Iε","M = Fr²"],2,"M = Iε","Айналмалы қозғалыста күш моменті инерция моменті мен бұрыштық үдеудің көбейтіндісіне тең (F = ma-ның айналмалы баламасы)."],
+["Оське қатысты күш моменті (l — күш иіні):",["M = Fl","M = F/l","M = Fm","M = Fv"],0,"M = Fl","Күш моменті күш модулі мен оның айналу осіне дейінгі иінінің көбейтіндісіне тең."],
+["Айналып тұрған дененің кинетикалық энергиясы:",["Iω","Iω²/2","Iε","mω²/2"],1,"E_к = Iω² / 2","Айналмалы қозғалыстың кинетикалық энергиясы ілгерілемелі қозғалыстағы mv²/2 формуласына ұқсас: Iω²/2."],
+["Инерция моменті 2 кг·м² дене 3 рад/с жылдамдықпен айналады. Импульс моменті:",["6 кг·м²/с","1,5 кг·м²/с","9 кг·м²/с","18 кг·м²/с"],0,"L = Iω","Импульс моменті: L = 2 · 3 = 6 кг·м²/с."],
+["Сырғанаушы айналу кезінде қолдарын денесіне жақындатады. Бұрыштық жылдамдығы:",["азаяды","өзгермейді","артады","нөлге тең болады"],2,"L = Iω = const","Қолды жинағанда инерция моменті I азаяды; импульс моменті сақталу үшін бұрыштық жылдамдық ω артады."],
+["Штейнер теоремасы (d — осьтер арасындағы қашықтық):",["I = I₀ − md²","I = I₀·md²","I = md²","I = I₀ + md²"],3,"I = I₀ + md²","Массалар центрінен өтетін осьпен салыстырғанда параллель осьтің инерция моменті әрқашан үлкен: I₀ + md²."],
+["Гармоникалық тербелістердің теңдеуі:",["x = A·cos(ωt + φ₀)","x = At²","x = A + ωt","x = A/t"],0,"x = A·cos(ωt + φ₀)","Гармоникалық тербеліс уақыт өткен сайын косинус немесе синус заңымен периодты өзгереді."],
+["Математикалық маятниктің тербеліс периоды:",["T = 2π√(m/k)","T = 2π√(l/g)","T = 2π√(g/l)","T = 2π√(k/m)"],1,"T = 2π√(l / g)","Математикалық маятник периоды массаға тәуелді емес; ол тек ұзындық l мен еркін түсу үдеуі g-ге байланысты."],
+["Тербеліс амплитудасы дегеніміз:",["бір толық тербеліс уақыты","1 с ішіндегі тербелістер саны","тербеліс фазасы","тепе-теңдік күйден ең үлкен ауытқу"],3,"x_max = A","Амплитуда — тербелуші дененің тепе-теңдік нүктесінен ең үлкен ауытқуының модулі."],
+["Тербеліс периоды 0,5 с. Тербеліс жиілігі:",["2 Гц","0,5 Гц","5 Гц","1 Гц"],0,"ν = 1 / T","Жиілік периодқа кері шама: ν = 1 / 0,5 = 2 Гц."],
+["Серіппелі маятниктің толық энергиясы (A — амплитуда):",["kA","kx","kA²/2","mA²/2"],2,"E = kA² / 2","Үйкеліс болмағанда толық механикалық энергия ең шеткі нүктедегі серпімділік энергиясына тең: kA²/2."],
+["Ұзындығы 2,5 м математикалық маятниктің периоды (g = 10 м/с²):",["≈ 3,14 с","≈ 1,57 с","≈ 6,28 с","0,5 с"],0,"T = 2π√(l / g)","Есептеу: T = 2π · √(2,5 / 10) = 2π · √0,25 = 2π · 0,5 = π ≈ 3,14 с."],
+["Идеал газ МКТ-сының негізгі теңдеуі:",["p = nkT","p = (1/3)·n·m₀·⟨v²⟩","pV = νRT","p = ρgh"],1,"p = (1/3) n m₀ ⟨v²⟩","МКТ-ның негізгі теңдеуі макроскопиялық қысымды молекулалар концентрациясы n, массасы m₀ және орташа квадрат жылдамдығымен байланыстырады."],
+["Авогадро тұрақтысы шамамен тең:",["6,02·10²³ моль⁻¹","1,38·10⁻²³ Дж/К","8,31 Дж/(моль·К)","9,8 м/с²"],0,"N_A ≈ 6,02·10²³ моль⁻¹","Кез келген заттың 1 моліндегі молекула немесе атом саны Авогадро тұрақтысына тең."],
+["64 г оттегі O₂ (M = 32 г/моль) зат мөлшері:",["0,5 моль","32 моль","4 моль","2 моль"],3,"ν = m / M","Зат мөлшері: ν = 64 / 32 = 2 моль."],
+["Больцман тұрақтысы k тең:",["8,31 Дж/(моль·К)","1,38·10⁻²³ Дж/К","6,02·10²³ моль⁻¹","6,67·10⁻¹¹ Н·м²/кг²"],1,"k ≈ 1,38·10⁻²³ Дж/К","Больцман тұрақтысы R / N_A қатынасына тең және бір молекуланың температурамен байланысын береді."],
+["Газдың абсолют температурасын 2 есе арттырды. Молекулалардың орташа кинетикалық энергиясы:",["2 есе азаяды","4 есе артады","өзгермейді","2 есе артады"],3,"⟨E_к⟩ = (3/2) kT","Молекулалардың орташа ілгерілемелі кинетикалық энергиясы Кельвин температурасына тура пропорционал, сондықтан 2 есе артады."],
+["Идеал газ деп мына газды айтады:",["тығыздығы өте үлкен","молекула өлшемі мен өзара әсерін ескермеуге болатын газ","молекулалары қозғалмайтын газ","қысымы өте жоғары газ"],1,"Идеал газ моделі","Идеал газ теориясында молекулалардың меншікті көлемі мен соқтығысудан басқа уақыттағы тартылыс/тебіліс күштері еленбейді."],
+["Менделеев–Клапейрон теңдеуі:",["pV = (m/M)RT","p = nkT²","pV = const","p/V = RT"],0,"pV = (m/M)RT","Идеал газ күй теңдеуі қысым, көлем, масса, молярлық масса және абсолют температураны байланыстырады."],
+["Изобаралық процесс қай шама тұрақты болғанда өтеді?",["көлем","қысым","температура","жылу мөлшері"],1,"p = const (изобаралық)","«Бар» — қысым өлшемі; изобаралық процесте қысым өзгермейді."],
+["Шарль заңы (V = const, m = const):",["p/T = const","pV = const","V/T = const","pT = const"],0,"p / T = const (V = const)","Тұрақты көлемде газ қысымы абсолют температураға тура пропорционал өзгереді."],
+["Газ 300 К-нен 600 К-ге дейін изобаралық қыздырылды. Бастапқы көлемі 2 л. Соңғы көлемі:",["1 л","4 л","8 л","2 л"],1,"V₁ / T₁ = V₂ / T₂","Температура 300 К-ден 600 К-ге дейін (2 есе) артты. Изобаралық процесте көлем де 2 есе артады: V₂ = 2 · 2 = 4 л."],
+["Әмбебап газ тұрақтысы R тең:",["1,38·10⁻²³ Дж/К","6,02·10²³ моль⁻¹","8,31 Дж/(моль·К)","9,81 м/с²"],2,"R ≈ 8,31 Дж/(моль·К)","R = k · N_A теңдігінен шығады және Менделеев–Клапейрон теңдеуінде қолданылады."],
+["300 К температурадағы 2 моль газ 0,05 м³ көлем алады. Қысымы (R = 8,31):",["10 кПа","1 МПа","50 кПа","≈ 100 кПа"],3,"p = νRT / V","Есептеу: p = (2 · 8,31 · 300) / 0,05 = 4986 / 0,05 = 99 720 Па ≈ 100 кПа."],
+["Термодинамиканың бірінші заңы (A — газдың жұмысы):",["Q = A − ΔU","Q = ΔU + A","Q = ΔU·A","Q = ΔU/A"],1,"Q = ΔU + A","Газға берілген жылу мөлшері оның ішкі энергиясын өзгертуге және сыртқы күштерге қарсы жұмыс атқаруға жұмсалады."],
+["Бір атомды идеал газдың ішкі энергиясы:",["U = νRT","U = (5/2)νRT","U = (3/2)νRT","U = (1/2)νRT"],2,"U = (3/2) νRT","Бір атомды газдың ілгерілемелі қозғалысының 3 еркіндік дәрежесі бар, сондықтан U = (3/2)νRT."],
+["Идеал газдағы изотермиялық процесте:",["ΔU = 0, Q = A","Q = 0, A = −ΔU","A = 0, Q = ΔU","Q = 0, ΔU = 0"],0,"T = const ⇒ ΔU = 0 ⇒ Q = A","Идеал газдың ішкі энергиясы тек температураға тәуелді; температура тұрақты болса, ΔU = 0."],
+["Адиабаталық процесс дегеніміз:",["T = const","p = const","Q = 0, жылу алмасу жоқ","V = const"],2,"Q = 0 (адиабаталық)","Адиабаталық процесте жүйе қоршаған ортамен жылу алмаспайды (Q = 0)."],
+["Газ 2·10⁵ Па қысымда изобаралық ұлғайып, көлемі 0,01 м³-ге артты. Жұмысы:",["200 Дж","20 000 Дж","2·10⁷ Дж","2000 Дж"],3,"A = p·ΔV","Изобаралық жұмыс: A = 2·10⁵ · 0,01 = 2000 Дж."],
+["Жылу машинасы қыздырғыштан 1000 Дж алып, суытқышқа 600 Дж береді. ПӘК-і:",["60 %","40 %","167 %","25 %"],1,"η = (Q₁ − Q₂) / Q₁","Пайдалы жұмыс A = 1000 − 600 = 400 Дж. ПӘК: η = 400 / 1000 = 0,40 = 40 %."],
+["Кулон заңы:",["F = k·|q₁q₂|/r²","F = k·q₁q₂·r²","F = q₁q₂/r","F = Gm₁m₂/r²"],0,"F = k |q₁q₂| / r²","Екі нүктелік қозғалмайтын зарядтың өзара әсер күші зарядтардың көбейтіндісіне тура, арақашықтық квадратына кері пропорционал."],
+["Электр өрісінің кернеулігі:",["E = Fq","E = F/q","E = q/F","E = kq/r"],1,"E = F / q","Электр өрісі кернеулігі өрістің оң сынақ зарядқа әсер ететін күшінің сол заряд шамасына қатынасымен анықталады."],
+["Екі нүктелік зарядтың арақашықтығын 2 есе арттырды. Өзара әсер күші:",["4 есе азаяды","2 есе азаяды","2 есе артады","4 есе артады"],0,"F ∝ 1 / r²","Қашықтық r екі есе артса, бөлімдегі 2² = 4 санына байланысты күш 4 есе кемиді."],
+["2 мкКл заряд 100 В потенциалдар айырымы арқылы орын ауыстырады. Өрістің жұмысы:",["50 Дж","2·10⁻⁴ Дж","2·10⁻⁸ Дж","200 Дж"],1,"A = qU","2 мкКл = 2·10⁻⁶ Кл. Есептеу: A = 2·10⁻⁶ · 100 = 2·10⁻⁴ Дж."],
+["ХБЖ-дағы электр өрісі кернеулігінің өлшем бірлігі:",["В","Кл","В/м","Дж"],2,"[E] = В/м (немесе Н/Кл)","E = U / d формуласынан кернеулік бірлігі — вольт/метр (В/м)."],
+["4 нКл зарядтан 0,2 м қашықтықтағы өріс кернеулігі (k = 9·10⁹):",["180 В/м","36 В/м","9000 В/м","900 В/м"],3,"E = kq / r²","4 нКл = 4·10⁻⁹ Кл, r² = 0,04 м². Есептеу: E = (9·10⁹ · 4·10⁻⁹) / 0,04 = 36 / 0,04 = 900 В/м."],
+["Тізбек бөлігі үшін Ом заңы:",["I = UR","I = U/R","I = R/U","U = I/R"],1,"I = U / R","Тізбек бөлігіндегі ток күші ұштарындағы кернеуге тура, ал кедергіге кері пропорционал."],
+["20 Ом резисторға 10 В кернеу түсірілген. Ток күші:",["200 А","2 А","0,5 А","30 А"],2,"I = U / R","Есептеу: I = 10 / 20 = 0,5 А."],
+["Ток күші мына формуламен анықталады:",["I = q/t","I = qt","I = t/q","I = q/U"],0,"I = q / t","Ток күші өткізгіштің көлденең қимасы арқылы t уақытта тасымалданатын зарядтың сол уақытқа қатынасына тең."],
+["4 Ом және 6 Ом резисторлар тізбектей жалғанған. Жалпы кедергі:",["2,4 Ом","24 Ом","1,5 Ом","10 Ом"],3,"R_жалпы = R₁ + R₂","Тізбектей жалғағанда жалпы кедергі жеке кедергілердің қосындысына тең: R = 4 + 6 = 10 Ом."],
+["Электр құралы 220 В кернеуде және 5 А токта жұмыс істейді. Қуаты:",["44 Вт","225 Вт","1100 Вт","215 Вт"],2,"P = U · I","Электр тогының қуаты кернеу мен ток күшінің көбейтіндісіне тең: P = 220 · 5 = 1100 Вт."],
+["Джоуль–Ленц заңы:",["Q = IRt","Q = I²R/t","Q = IR²t","Q = I²Rt"],3,"Q = I²Rt","Тогы бар өткізгіште бөлінетін жылу мөлшері ток күшінің квадратына, кедергіге және уақытқа тура пропорционал."],
+["Био–Савар–Лаплас заңы арқылы не табылады?",["екі зарядтың өзара әрекеттесу күші","ток элементі тудыратын магнит өрісінің индукциясы","индукция ЭҚК-і","Лоренц күші"],1,"dB = (μ₀ / 4π) · (I dl sinα / r²)","Био–Савар–Лаплас заңы қозғалыстағы заряд немесе ток элементінің кеңістіктегі нүктеде тудыратын магнит индукциясын анықтайды."],
+["ХБЖ-дағы магнит индукциясының өлшем бірлігі:",["Тл (тесла)","Вб (вебер)","Гн (генри)","Ф (фарад)"],0,"[B] = Тл (тесла)","Магнит өрісінің күштік сипаттамасы — магнит индукциясы ХБЖ-да тесламен (Тл) өлшенеді."],
+["Ұзын түзу өткізгіштен r қашықтықтағы магнит индукциясы:",["B = μ₀I/(2r)","B = μ₀Ir","B = μ₀/(2πIr)","B = μ₀I/(2πr)"],3,"B = μ₀I / (2πr)","Түзу ұзын өткізгіштің магнит индукциясы ток күшіне тура, арақашықтыққа кері пропорционал."],
+["Магнит өрісіндегі тогы бар өткізгішке әсер ететін Ампер күші:",["F = qvB","F = IBl·sinα","F = IB/l","F = kq₁q₂/r²"],1,"F_А = IBl sinα","Ампер күші ток күшіне, магнит индукциясына, өткізгіш ұзындығына және олардың арасындағы бұрыш синусына тәуелді."],
+["Магнит өрісінде қозғалған зарядқа әсер ететін Лоренц күші:",["F = IBl","F = qE","F = qvB·sinα","F = mv²/R"],2,"F_Л = qvB sinα","Магнит өрісінде v жылдамдықпен қозғалған q зарядқа әсер ететін күш модулі qvB sinα-ға тең."],
+["Магнит тұрақтысы μ₀ тең:",["8,85·10⁻¹² Ф/м","9·10⁹ Н·м²/Кл²","6,67·10⁻¹¹ Н·м²/кг²","4π·10⁻⁷ Гн/м"],3,"μ₀ = 4π·10⁻⁷ Гн/м","Вакуумның магнит тұрақтысы нақты мәні бойынша 4π·10⁻⁷ Гн/м-ге тең."],
+["Электромагниттік индукция ЭҚК-іне арналған Фарадей заңы:",["ε = −dΦ/dt","ε = IR","ε = BS","ε = −L·I"],0,"ε_i = −dΦ / dt","Индукция ЭҚК-і контур арқылы өтетін магнит ағынының өзгеру жылдамдығына тең."],
+["Ленц ережесі бойынша индукциялық токтың магнит өрісі:",["әрқашан сыртқы өріспен бағыттас","оны тудырған магнит ағынының өзгерісіне қарсы әрекет етеді","сыртқы өріске перпендикуляр","нөлге тең"],1,"Ленц ережесі (энергия сақталуы)","Индукциялық ток өзінің магнит өрісімен сыртқы магнит ағынының өзгерісіне қарсы әсер ететін бағытта бағытталады."],
+["Жазық контур арқылы өтетін магнит ағыны (α — B мен нормаль арасындағы бұрыш):",["Φ = B/S","Φ = BSt","Φ = B²S","Φ = BS·cosα"],3,"Φ = BS cosα","Магнит ағыны индукция векторының контур нормаліне проекциясы мен ауданның көбейтіндісіне тең."],
+["L = 0,1 Гн катушкадағы ток 0,1 с ішінде 2 А-ге өзгереді. Өздік индукция ЭҚК-інің модулі:",["2 В","0,02 В","20 В","0,2 В"],0,"|ε_өз| = L |ΔI / Δt|","Есептеу: |ε| = 0,1 · (2 / 0,1) = 0,1 · 20 = 2 В."],
+["ХБЖ-дағы индуктивтіліктің өлшем бірлігі:",["Ф (фарад)","Тл (тесла)","Вб (вебер)","Гн (генри)"],3,"[L] = Гн (генри)","Өткізгіштің немесе катушканың индуктивтілігі ХБЖ-да генримен (Гн) өлшенеді."],
+["Идеал тербелмелі контурда конденсатордың электр өрісінің энергиясы периодты түрде қайда айналады?",["тек жылу энергиясына","механикалық энергияға","катушканың магнит өрісінің энергиясына","химиялық энергияға"],2,"W_эл = q²/(2C) ↔ W_маг = LI²/2","Идеал LC-контурда шығын жоқ, сондықтан энергия конденсатор электр өрісі мен катушка магнит өрісі арасында алмасады."],
+["Жарықтың шағылу заңы:",["түсу бұрышы шағылу бұрышына тең","шағылу бұрышы түсу бұрышынан екі есе үлкен","sinα/sinγ = n","шағылу бұрышы әрқашан 90°"],0,"α = β (нормальдан өлшенеді)","Шағылған сәуле түскен сәуле мен шағылу нүктесіне тұрғызылған перпендикулярмен бір жазықтықта жатады және түсу бұрышы шағылу бұрышына тең."],
+["Жинағыш линзаның фокус аралығы 0,25 м. Оптикалық күші:",["0,25 дптр","2,5 дптр","25 дптр","4 дптр"],3,"D = 1 / F","Оптикалық күш фокус аралығына кері шама: D = 1 / 0,25 = 4 дптр (диобтрий)."],
+["Жұқа линза формуласы (d — затқа дейінгі, f — кескінге дейінгі қашықтық):",["F = d + f","1/F = d − f","1/F = 1/d + 1/f","F = d·f"],2,"1 / F = 1 / d + 1 / f","Жұқа линзаның негізгі формуласы линзаның фокус аралығын зат пен кескінге дейінгі қашықтықтармен байланыстырады."],
+["Шынының сыну көрсеткіші 1,5. Шыныдағы жарық жылдамдығы (c = 3·10⁸ м/с):",["4,5·10⁸ м/с","2·10⁸ м/с","1,5·10⁸ м/с","3·10⁸ м/с"],1,"v = c / n","Ортадағы жарық жылдамдығы вакуумдағы жылдамдықтан n есе кем: v = (3·10⁸) / 1,5 = 2·10⁸ м/с."],
+["Толық ішкі шағылу жарық қай бағытта өткенде мүмкін?",["оптикалық тығыздығы аз ортадан тығыз ортаға","тек вакуумда","түсу бұрышы нөлге тең болғанда","оптикалық тығыздығы көп ортадан тығыздығы аз ортаға"],3,"n₁ > n₂ және α ≥ α_шек","Толық ішкі шағылу тек оптикалық тығыздығы жоғары ортадан тығыздығы төмен ортаға өткенде ғана байқалады."],
+["Шашыратқыш линза заттың қандай кескінін береді?",["нақты, төңкерілген","нақты, үлкейтілген","жалған, тура, кішірейтілген","жалған, төңкерілген"],2,"Шашыратқыш линза кескіні","Нақты зат үшін шашыратқыш линза әрқашан линзаның зат жағында орналасқан жалған, тура және кішірейтілген кескін береді."]
+];
+
+const KEY="physicsTrainer.v4",SIZE=25;
+const questionBox=document.getElementById("questions");
+const statusEl=document.getElementById("status");
+const progressFill=document.getElementById("progress-fill");
+const resultEl=document.getElementById("result");
+const checkBtn=document.getElementById("check");
+
+let state={used:[],current:[],answers:{},checked:false};
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+}
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function restore(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(raw&&Array.isArray(raw.used)&&Array.isArray(raw.current)){
+      const valid=(x)=>Number.isInteger(x)&&x>=0&&x<bank.length;
+      state={
+        used:raw.used.filter(valid),
+        current:raw.current.filter(valid),
+        answers:raw.answers||{},
+        checked:raw.checked===true
+      };
+    }
+  }catch(e){}
+}
+
+function start(){
+  const allIds=Array.from({length:bank.length},(_,i)=>i);
+  const usedSet=new Set(state.used);
+  const unseen=shuffle(allIds.filter(id=>!usedSet.has(id)));
+  let picked=[];
+
+  if(unseen.length>=SIZE){
+    picked=unseen.slice(0,SIZE);
+    state.used=[...state.used,...picked];
+  }else{
+    picked=[...unseen];
+    const need=SIZE-picked.length;
+    const pickedSet=new Set(picked);
+    const refillPool=shuffle(allIds.filter(id=>!pickedSet.has(id)));
+    const extra=refillPool.slice(0,need);
+    picked=[...picked,...extra];
+    state.used=[...extra];
+  }
+
+  state.current=picked;
+  state.answers={};
+  state.checked=false;
+  save();
+  render();
+}
+
+function resetProgress(){
+  state={used:[],current:[],answers:{},checked:false};
+  save();
+  start();
+}
+
+function updateHeader(){
+  const passed=Math.min(state.used.length,bank.length);
+  progressFill.style.width=`${(passed/bank.length)*100}%`;
+  statusEl.textContent=state.current.length
+    ?`Өтілгені: ${passed} / ${bank.length} сұрақ · таймер жоқ`
+    :`Барлығы ${bank.length} сұрақ · бастау үшін батырманы басыңыз.`;
+}
+
+function render(){
+  questionBox.replaceChildren();
+  resultEl.hidden=true;
+  resultEl.textContent="";
+  checkBtn.hidden=!state.current.length||state.checked;
+  updateHeader();
+
+  state.current.forEach((id,qi)=>{
+    const [prompt,options,correct,rule,analysis]=bank[id];
+    const card=document.createElement("section");
+    card.className="q-card";
+
+    const head=document.createElement("div");
+    head.className="q-head";
+
+    const title=document.createElement("h2");
+    title.className="q-title";
+    title.textContent=`${qi+1}. ${prompt}`;
+
+    const tag=document.createElement("span");
+    tag.className="q-tag";
+    tag.textContent=`#${id+1}`;
+
+    head.append(title,tag);
+    card.append(head);
+
+    const optsBox=document.createElement("div");
+    optsBox.className="options";
+
+    const chosen=state.answers[qi];
+    const hasAnswered=chosen!==undefined;
+
+    options.forEach((optText,oi)=>{
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="opt-btn";
+      btn.disabled=state.checked;
+
+      const left=document.createElement("span");
+      left.className="opt-left";
+
+      const badge=document.createElement("span");
+      badge.className="opt-badge";
+      badge.textContent=String.fromCharCode(65+oi);
+
+      const label=document.createElement("span");
+      label.textContent=optText;
+
+      left.append(badge,label);
+
+      const mark=document.createElement("span");
+      mark.className="opt-mark";
+
+      if(hasAnswered){
+        if(oi===correct){
+          btn.classList.add("correct");
+          mark.textContent="✓";
+        }else if(oi===chosen){
+          btn.classList.add("wrong");
+          mark.textContent="✕";
+        }else{
+          btn.classList.add("dimmed");
+        }
+      }
+
+      btn.append(left,mark);
+      btn.addEventListener("click",()=>{
+        state.answers[qi]=oi;
+        save();
+        render();
+      });
+
+      optsBox.append(btn);
+    });
+
+    card.append(optsBox);
+
+    if(hasAnswered){
+      const isRight=chosen===correct;
+      const exp=document.createElement("div");
+      exp.className="explanation "+(isRight?"is-correct":"is-wrong");
+
+      const pill=document.createElement("div");
+      pill.className="exp-pill";
+      pill.textContent=isRight?"✓ Дұрыс!":"✕ Қате!";
+
+      const ansRow=document.createElement("p");
+      ansRow.className="exp-row";
+      const ansLbl=document.createElement("span");
+      ansLbl.className="exp-label";
+      ansLbl.textContent="Дұрыс жауап: ";
+      ansRow.append(ansLbl,document.createTextNode(`${String.fromCharCode(65+correct)}) ${options[correct]}`));
+
+      const ruleRow=document.createElement("p");
+      ruleRow.className="exp-row";
+      const ruleLbl=document.createElement("span");
+      ruleLbl.className="exp-label rule";
+      ruleLbl.textContent="Формула / Ереже: ";
+      ruleRow.append(ruleLbl,document.createTextNode(rule));
+
+      const anaRow=document.createElement("p");
+      anaRow.className="exp-row";
+      const anaLbl=document.createElement("span");
+      anaLbl.className="exp-label analysis";
+      anaLbl.textContent="Талдау: ";
+      anaRow.append(anaLbl,document.createTextNode(analysis));
+
+      exp.append(pill,ansRow,ruleRow,anaRow);
+      card.append(exp);
+    }
+
+    questionBox.append(card);
+  });
+
+  if(state.checked)showScore();
+}
+
+function showScore(){
+  const score=state.current.reduce((sum,id,idx)=>sum+(state.answers[idx]===bank[id][2]?1:0),0);
+  const miss=state.current.length-Object.keys(state.answers).length;
+  resultEl.textContent=`Нәтиже: ${score} / ${state.current.length}${miss?` · Жауапсыз қалғаны: ${miss}`:""}`;
+  resultEl.hidden=false;
+}
+
+document.getElementById("new").addEventListener("click",start);
+document.getElementById("reset-progress").addEventListener("click",resetProgress);
+checkBtn.addEventListener("click",()=>{
+  state.checked=true;
+  save();
+  render();
+});
+
+restore();
+if(state.current.length)render();
+else updateHeader();
+</script>
+</body>
+</html>
